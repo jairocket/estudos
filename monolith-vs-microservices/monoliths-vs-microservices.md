@@ -19,10 +19,50 @@ Falta de flexibilidade na adoção de tecnologias. O gerenciador de pedidos pode
 ## Como microsserviços resolvem esses problemas?
 
 Na arquitetura de microsserviços, a solução é decomposta em aplicações pequenas e autônomas, especializadas em uma capacidade de negócio. Cada um desses serviços possui um banco de dados próprio e são geridos por times multidisciplinares. Para utilizarmos o mesmo exemplo, o monolito da transportadora poderia ser decomposto em:
-- freight-order: responsável por gerenciar os pedidos dos clientes;
-- freight-optimizer: responsável por calcular a rota e prazos de entrega, além de alocar o motorista;
-- freight-billing: especializado em gerenciar a cobrança das rotas contratadas
+- *freight-order*: responsável por gerenciar os pedidos dos clientes;
+- *freight-optimizer*: responsável por calcular a rota e prazos de entrega, além de alocar o motorista;
+- *freight-billing*: especializado em gerenciar a cobrança das rotas contratadas
 - e assim por diante.
-Agora, cada uma dessas aplicações possui seu banco de dados dedicado e gerencia o próprio estado. Se o freight-order precisa de dados do domínio de freight-optimizer, precisará consultar a informação através de uma api. Isso dá a autonomia necessária para o freight-optimizer fazer alterações no banco de dados, sem quebrar nada. Basta não quebrar o contrato da api. Também não há risco da alteração de uma implementação comum quebrar códigos de contextos diferentes.
-O freight-optimizer pode escalar de forma independente, trazendo eficiência de recursos. serviços que demandem menos recursos computacionais podem ser implantados em máquinas mais simples e, portanto mais baratas.
+
+Agora, cada uma dessas aplicações possui seu banco de dados dedicado e gerencia o próprio estado. Se o *freight-order* precisa de dados do domínio de freight-optimizer, precisará consultar a informação através de uma api. Isso dá a autonomia necessária para o freight-optimizer fazer alterações no banco de dados, sem quebrar nada. Basta não quebrar o contrato da api. Também não há risco da alteração de uma implementação comum quebrar códigos de contextos diferentes.
+
+O *freight-optimizer* pode escalar de forma independente, trazendo eficiência de recursos. serviços que demandem menos recursos computacionais podem ser implantados em máquinas mais simples e, portanto mais baratas. 
+
+Os deploys se tornam menores e o uso de orquestradores de contêineres como o _kubernetes_ permitem automatizar processos de implantação, favorecendo o desenvolvimento de fluxos de melhoria contínua.
+
 Em teoria, cada microsserviço poderia ser construído utilizando a stack de tecnologia mais adequadda. Além disso, cada time precisa aprofundar apenas o contexto do serviço que gerencia.  
+
+## Então por que não abandonar os monólitos?
+
+- *Por que muitos dos problemas podem ser resolvidos mesmo numa arquitetura monolítica*: Existem padrões de projeto que proporcionam o isolamento dos contextos, provendo autonomia necessária.
+
+- *Por que a flexibilidade tecnológica pode se tornar um pesadelo*: Imagine dezenas de microsserviços interagindo, o utilizando diversas tecnologias diferentes. É necessário achar no mercado especialistas em cada uma dessas tecnologias ou investir em treinamento. Por isso as empresas, geralmente, limitam a stack que utilizam em seu ecossistema.
+
+- *Dificuldade de testar funcionalidades* No monólito, todo o código está compilado na mesma base de código. Numa arquitetura de microsserviços, o algoritmo que compõe uma solução pode estar distribuído em vários serviços, tornando dificultando a testabilidade do fluxo completo.
+
+- *Complexidade para implementar novas funcionalidades*: É muito mais simples adicionar uma nova funcionalidade em um monólito, especialmente nas fases iniciais do projeto. Compare
+
+  - Monolito
+    - Criar um endpoint que recebe os dados da ordem
+    - Chamar a interface da implementação do cálculo de rota
+    - Chamar a interface da implementação da emissão de nota fiscal e cobrança ao cliente
+    - Salvar no banco de dados
+    - É preciso garantir o isolamento de responsabilidades.
+
+Basta um desenvolvedor para esta entrega.
+
+  - Microsserviço
+    - Criar um endpoint que recebe os dados da ordem no *freight-order*
+    - Publicar um evento em um message broker 
+    - Salvar no banco de dados
+    - Garantir que o evento seja publicado se os a ordem for salva no banco e vice-versa
+    - Criar um listener no *freight-optimizer* para calcular a rota, salvar no banco e publicar um segundo evento para que o *freight-billing* emite a nota fiscal e a cobrança pelo serviço.
+    - Todos os consumidores de eventos precisam garantir a idempotência do fluxo para evitar duplicidade de cobrança.
+    - Todos os produtores de eventos precisam mitigar o risco de problema escrita dupla para evitar inconsistência de dados
+    - Testar a integração entre os microsserviços
+
+A implementação via microsserviço potencialmente envolve três times diferentes. Será necessário alinhar contrato de API, se a comunicação será síncrona ou assíncrona e muito mais, gerando maior custo de pessoal. As discussões e a implementação leva mais tempo para conclusão da mesma entrega, trazendo, custo de oportunidade de adiar as potenciais receitas obtidas pela funcionalidade nova. Pequenas empresas e start-ups podem preferir adotar um monólito para evitar esses custos.
+
+## Conclusão
+
+Os microsserviços proporcionam vantagens inegáveis ao isolar serviços por capacidade de negócio, reduzir a carga cognitiva dos times, aumentar a escalabilidade. Mais também dificulta testes automatizados e aumenta os custos. Qual escolher? É preciso analizar caso a caso, mas uma pista pode estar no estágio de desenvolvimento do software. Pode fazer sentido criar um monólito durante as fases iniciais e, quando for necessário, o decompor em microsserviços. 
