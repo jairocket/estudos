@@ -48,9 +48,6 @@ Em teoria, cada microsserviço poderia ser construído utilizando a stack de tec
     - Chamar a interface da implementação da emissão de nota fiscal e cobrança ao cliente
     - Salvar no banco de dados
     - É preciso garantir o isolamento de responsabilidades.
-
-Basta um desenvolvedor para esta entrega.
-
   - Microsserviço
     - Criar um endpoint que recebe os dados da ordem no *freight-order*
     - Publicar um evento em um message broker 
@@ -61,7 +58,7 @@ Basta um desenvolvedor para esta entrega.
     - Todos os produtores de eventos precisam mitigar o risco de problema escrita dupla para evitar inconsistência de dados
     - Testar a integração entre os microsserviços
 
-A implementação via microsserviço potencialmente envolve três times diferentes. Será necessário alinhar contrato de API, se a comunicação será síncrona ou assíncrona e muito mais, gerando maior custo de pessoal. As discussões e a implementação leva mais tempo para conclusão da mesma entrega, trazendo, custo de oportunidade de adiar as potenciais receitas obtidas pela funcionalidade nova. Pequenas empresas e start-ups podem preferir adotar um monólito para evitar esses custos.
+Enquanto um desenvolvedor é capaz de fazer a implementação no monólito, a implementação via microsserviço potencialmente envolve três times diferentes. Será necessário alinhar contrato de API, se a comunicação será síncrona ou assíncrona e muito mais, gerando maior custo de pessoal. As discussões e a implementação leva mais tempo para conclusão da mesma entrega, trazendo, custo de oportunidade de adiar as potenciais receitas obtidas pela funcionalidade nova. Pequenas empresas e start-ups podem preferir adotar um monólito para evitar esses custos.
 
 ## Conclusão
 
